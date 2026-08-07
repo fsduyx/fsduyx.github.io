@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Area — Цифровая студия</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===== CSS-переменные (цвета из макета) ===== */
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.55);
+      --lime: #d9e7a3;
+      --lime-hover: #c8d88f;
+      --olive-dark: #3d4d16;
+      --olive-footer-text: #6d733e;
+      --divider: rgba(255, 255, 255, 0.18);
+      --glass: rgba(255, 255, 255, 0.18);
+      --radius-lg: 40px;
+      --radius-md: 28px;
+      --radius-sm: 16px;
+      --container: 1200px;
+      --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ===== Общие утилиты ===== */
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform var(--transition), background var(--transition), box-shadow var(--transition);
+    }
+
+    .pill-btn--lime {
+      background: var(--lime);
+      color: var(--black);
+    }
+
+    .pill-btn--lime:hover {
+      background: var(--lime-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(217, 231, 163, 0.25);
+    }
+
+    .pill-btn--olive {
+      background: var(--olive-dark);
+      color: var(--white);
+      font-size: 15px;
+      padding: 18px 48px;
+    }
+
+    .pill-btn--olive:hover {
+      background: #4a5f1c;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(61, 77, 22, 0.4);
+    }
+
+    .pill-btn--outline {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .pill-btn--outline:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    /* Заглушка изображения */
+    .placeholder-img {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 50%, #333 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      overflow: hidden;
+      transition: transform var(--transition);
+    }
+
+    .placeholder-img:hover {
+      transform: scale(1.01);
+    }
+
+    /* Анимация появления при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--divider);
+      width: 100%;
+    }
+
+    /* ============================================================
+       HEADER — Dashboard Hero (header_desktop / tablet / mobile)
+       ============================================================ */
+    .header-hero {
+      position: relative;
+      min-height: 520px;
+      background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.05) 40%, rgba(0, 0, 0, 0.2) 100%),
+        linear-gradient(160deg, #7aab6e 0%, #5a8f52 30%, #4a7a8c 60%, #8cb4c8 100%);
+      background-size: cover;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px 48px;
+      overflow: hidden;
+    }
+
+    /* Имитация фото холмов через псевдоэлемент */
+    .header-hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background:
+        radial-gradient(ellipse 120% 80% at 50% 100%, #3d6b3a 0%, transparent 70%),
+        radial-gradient(ellipse 80% 60% at 20% 90%, #4a7a42 0%, transparent 60%),
+        radial-gradient(ellipse 70% 50% at 80% 85%, #356835 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .header-hero__inner {
+      position: relative;
+      z-index: 1;
+      max-width: var(--container);
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Верхняя строка: хлебные крошки + фильтр */
+    .header-hero__top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .breadcrumbs {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 400;
+    }
+
+    .breadcrumbs span {
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .header-hero__filter {
+      align-self: flex-start;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .header-hero__filter:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Заголовок 78% */
+    .header-hero__title {
+      font-family: 'Playfair Display', serif;
+      font-weight: 500;
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 40px;
+    }
+
+    .header-hero__percent {
+      display: block;
+      font-size: clamp(3rem, 10vw, 5.5rem);
+      letter-spacing: -0.02em;
+    }
+
+    .header-hero__label {
+      display: block;
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      margin-top: 4px;
+    }
+
+    /* График данных */
+    .chart {
+      margin-top: auto;
+      position: relative;
+      padding-top: 28px;
+    }
+
+    .chart__years {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .chart__axis {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.5);
+      margin-bottom: 0;
+      position: relative;
+    }
+
+    .chart__bars {
+      position: relative;
+      height: 140px;
+      margin-top: -1px;
+    }
+
+    .chart__bar {
+      position: absolute;
+      bottom: 0;
+      width: 2px;
+      background: var(--white);
+      transform-origin: bottom;
+      transform: scaleY(0);
+      transition: transform 0.6s ease;
+    }
+
+    .chart__bar.visible {
+      transform: scaleY(1);
+    }
+
+    .chart__bar::before,
+    .chart__bar::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--white);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .chart__bar::before {
+      top: -3px;
+    }
+
+    .chart__bar::after {
+      bottom: -3px;
+    }
+
+    /* ============================================================
+       MAIN — Основной контент (main_desktop / tablet / mobile)
+       ============================================================ */
+    .main {
+      background: var(--black);
+    }
+
+    /* Навигация */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav__inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav__logo {
+      flex-shrink: 0;
+    }
+
+    .nav__logo svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .nav__links {
+      display: none;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav__links a {
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.85);
+      transition: color var(--transition);
+    }
+
+    .nav__links a:hover {
+      color: var(--lime);
+    }
+
+    .nav__cta {
+      display: none;
+    }
+
+    .nav__burger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .nav__burger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--white);
+      transition: var(--transition);
+    }
+
+    .nav__burger.active span:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+
+    .nav__burger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .nav__burger.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    /* Мобильное меню */
+    .nav__mobile {
+      display: none;
+      flex-direction: column;
+      padding: 0 20px 20px;
+      gap: 8px;
+    }
+
+    .nav__mobile.open {
+      display: flex;
+    }
+
+    .nav__mobile a {
+      padding: 12px 0;
+      font-size: 15px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    /* Мобильная сетка логотипов (видна только на mobile) */
+    .logo-grid {
+      padding: 40px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 16px;
+    }
+
+    .logo-grid__item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .logo-grid__icon {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .logo-grid__name {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .logo-grid__actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .logo-grid__actions a {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Секции main */
+    .section {
+      padding: 48px 0;
+    }
+
+    .section--hero {
+      padding-top: 56px;
+    }
+
+    /* Hero заголовок — desktop/tablet */
+    .hero-headline {
+      display: none;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 48px;
+      max-width: 900px;
+    }
+
+    /* 4 колонки с линиями — desktop */
+    .intro-grid {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .intro-grid__item {
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .intro-grid__item p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Мобильный intro */
+    .mobile-intro {
+      padding: 0 20px 40px;
+    }
+
+    .mobile-intro__label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .mobile-intro__title {
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      font-weight: 600;
+      line-height: 1.25;
+      margin-bottom: 32px;
+    }
+
+    .mobile-intro__text {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+
+    /* Полноширинное изображение */
+    .hero-image {
+      padding: 0 20px;
+      margin-bottom: 48px;
+    }
+
+    .hero-image .placeholder-img {
+      aspect-ratio: 16 / 7;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    /* Двухколоночные блоки */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding: 0 20px;
+      margin-bottom: 48px;
+    }
+
+    .split__text h3 {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 20px;
+    }
+
+    .split__text p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+
+    .split__image .placeholder-img {
+      aspect-ratio: 4 / 5;
+    }
+
+    .split--reverse .split__image {
+      order: -1;
+    }
+
+    .split__image--square .placeholder-img {
+      aspect-ratio: 1 / 1;
+    }
+
+    /* Центрированный CTA */
+    .center-cta {
+      text-align: center;
+      padding: 48px 20px;
+    }
+
+    .center-cta p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 24px;
+      line-height: 1.8;
+    }
+
+    /* Блок услуг — таблица из 3 колонок */
+    .services-section {
+      padding: 0 20px;
+      margin-bottom: 48px;
+    }
+
+    .services-section__title {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      margin-bottom: 32px;
+      letter-spacing: -0.02em;
+    }
+
+    .services-table {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    /* Белая карточка с услугами */
+    .services-table__card {
+      background: var(--white);
+      color: var(--black);
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+    }
+
+    .services-table__card h4,
+    .services-table__col h4 {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+    }
+
+    .services-table__col h4 {
+      color: var(--white);
+      padding: 0 4px;
+    }
+
+    /* Колонки стратегии и реализации */
+    .services-table__col {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+    }
+
+    .services-table__list {
+      list-style: none;
+    }
+
+    .services-table__list li {
+      font-size: 14px;
+      line-height: 1.4;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+    }
+
+    .services-table__col .services-table__list li {
+      color: rgba(255, 255, 255, 0.85);
+      border-bottom-color: var(--divider);
+      min-height: 52px;
+    }
+
+    .services-table__list li:last-child {
+      border-bottom: none;
+    }
+
+    /* Форма — mobile */
+    .contact-form {
+      padding: 0 20px;
+      margin-bottom: 48px;
+    }
+
+    .contact-form h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .contact-form > p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .form-field {
+      margin-bottom: 28px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .form-field input {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 8px 0;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .form-field input:focus {
+      border-bottom-color: var(--lime);
+    }
+
+    /* Процесс 01 02 03 */
+    .process {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding: 48px 20px;
+    }
+
+    .process__num {
+      font-size: clamp(3rem, 8vw, 4.5rem);
+      font-weight: 300;
+      line-height: 1;
+      margin-bottom: 16px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .process__title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .process__text {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* C1 C2 — mobile */
+    .cols-mobile {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 0 20px 48px;
+    }
+
+    .cols-mobile__label {
+      font-size: 2rem;
+      font-weight: 300;
+      margin-bottom: 12px;
+    }
+
+    .cols-mobile__text {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* Финальный CTA блок */
+    .final-cta {
+      padding: 48px 20px 64px;
+      text-align: center;
+    }
+
+    .final-cta .placeholder-img {
+      aspect-ratio: 16 / 9;
+      margin-bottom: 40px;
+    }
+
+    .final-cta h3 {
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      font-weight: 600;
+      margin-bottom: 16px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .final-cta p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .final-cta .pill-btn--olive {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px 48px;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Скрытие/показ элементов по breakpoint */
+    .desktop-only { display: none; }
+    .tablet-only { display: none; }
+    .mobile-only { display: block; }
+
+    /* ============================================================
+       FOOTER (footer_desktop / tablet / mobile)
+       ============================================================ */
+    .site-footer {
+      background: var(--black);
+      padding: 80px 20px 28px;
+    }
+
+    .site-footer__inner {
+      max-width: var(--container);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .site-footer__copy,
+    .site-footer__rights {
+      font-size: 13px;
+      color: var(--olive-footer-text);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    /* ============================================================
+       TABLET — 768px
+       ============================================================ */
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 40px;
+      }
+
+      /* Header hero — tablet */
+      .header-hero {
+        min-height: 600px;
+        padding: 32px 40px 56px;
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      }
+
+      .header-hero__top {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header-hero__filter {
+        align-self: auto;
+      }
+
+      .header-hero__title {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .header-hero__percent {
+        display: inline;
+        font-size: 4.5rem;
+      }
+
+      .header-hero__label {
+        display: inline;
+        font-size: 1.75rem;
+      }
+
+      .chart__bars {
+        height: 180px;
+      }
+
+      /* Nav — tablet */
+      .nav__links {
+        display: flex;
+      }
+
+      .nav__cta {
+        display: inline-flex;
+      }
+
+      .nav__burger {
+        display: none;
+      }
+
+      .nav__mobile {
+        display: none !important;
+      }
+
+      .logo-grid {
+        display: none;
+      }
+
+      .mobile-only {
+        display: none;
+      }
+
+      .desktop-only,
+      .tablet-only {
+        display: block;
+      }
+
+      /* display: block у utility-классов не должен ломать grid */
+      .services-table.desktop-only,
+      .services-table.tablet-only,
+      .intro-grid.desktop-only,
+      .intro-grid.tablet-only {
+        display: grid;
+      }
+
+      .hero-headline {
+        display: block;
+      }
+
+      .intro-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .mobile-intro {
+        display: none;
+      }
+
+      .split {
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .split--reverse .split__image {
+        order: 0;
+      }
+
+      .split__image .placeholder-img {
+        aspect-ratio: 3 / 4;
+      }
+
+      .services-table {
+        grid-template-columns: 1.15fr 1fr 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      .services-table__col {
+        background: transparent;
+        border: none;
+        padding: 28px 12px 28px 0;
+      }
+
+      .contact-form,
+      .cols-mobile {
+        display: none;
+      }
+
+      .process {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+      }
+
+      .section {
+        padding: 64px 0;
+      }
+
+      .hero-image .placeholder-img {
+        aspect-ratio: 16 / 6;
+      }
+
+      /* Footer — tablet */
+      .site-footer {
+        padding: 100px 40px 32px;
+      }
+
+      .site-footer__inner {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+    }
+
+    /* ============================================================
+       DESKTOP — 1200px
+       ============================================================ */
+    @media (min-width: 1200px) {
+      .header-hero {
+        min-height: 680px;
+        padding: 40px 60px 64px;
+        margin: 0 24px;
+        border-radius: var(--radius-lg);
+        margin-top: 24px;
+      }
+
+      .header-hero__percent {
+        font-size: 5.5rem;
+      }
+
+      .header-hero__label {
+        font-size: 2rem;
+      }
+
+      .chart__bars {
+        height: 220px;
+      }
+
+      .nav__inner {
+        padding: 24px 40px;
+      }
+
+      .intro-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .services-table {
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 32px;
+      }
+
+      .services-table__col {
+        padding-right: 16px;
+      }
+
+      .split {
+        gap: 60px;
+        padding: 0 40px;
+      }
+
+      .hero-image,
+      .center-cta,
+      .final-cta {
+        padding-left: 40px;
+        padding-right: 40px;
+      }
+
+      .section {
+        padding: 80px 0;
+      }
+
+      .process {
+        padding: 64px 40px;
+        gap: 48px;
+      }
+
+      .site-footer {
+        padding: 120px 60px 36px;
+      }
+    }
+  </style>
+ <script src="//code.jivo.ru/widget/hdhw5bownv" async></script>
+</head>
+<body>
+
+  <!-- ============================================================
+       HEADER — Dashboard Hero
+       ============================================================ -->
+  <header class="header-hero" id="header">
+    <div class="header-hero__inner">
+      <div class="header-hero__top">
+        <nav class="breadcrumbs" aria-label="Навигация">
+          Отчёты &gt; <span>Обзор</span>
+        </nav>
+        <button class="header-hero__filter" type="button">
+          Все регионы (33) &#9662;
+        </button>
+      </div>
+
+      <h1 class="header-hero__title reveal">
+        <span class="header-hero__percent">78%</span>
+        <span class="header-hero__label">Рост эффективности</span>
+      </h1>
+
+      <!-- График эффективности -->
+      <div class="chart reveal">
+        <div class="chart__years">
+          <span>2021</span>
+          <span>2022</span>
+          <span>2023</span>
+          <span>2024</span>
+        </div>
+        <div class="chart__axis"></div>
+        <div class="chart__bars" id="chartBars" aria-hidden="true"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN — Основной контент
+       ============================================================ -->
+  <main class="main">
+
+    <!-- Навигация -->
+    <nav class="nav" aria-label="Главное меню">
+      <div class="nav__inner">
+        <a href="#" class="nav__logo" aria-label="Area — на главную">
+          <!-- SVG-логотип: два переплетённых кольца -->
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="14" cy="18" rx="10" ry="10" stroke="white" stroke-width="1.5"/>
+            <ellipse cx="22" cy="18" rx="10" ry="10" stroke="white" stroke-width="1.5"/>
+          </svg>
+        </a>
+
+        <ul class="nav__links">
+          <li><a href="#projects">Проекты</a></li>
+          <li><a href="#services">Услуги</a></li>
+          <li><a href="#about">О нас</a></li>
+          <li><a href="#contact">Контакты</a></li>
+        </ul>
+
+        <a href="#contact" class="nav__cta pill-btn pill-btn--lime">Связаться</a>
+
+        <button class="nav__burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <div class="nav__mobile" id="mobileNav">
+        <a href="#projects">Проекты</a>
+        <a href="#services">Услуги</a>
+        <a href="#about">О нас</a>
+        <a href="#contact">Контакты</a>
+        <a href="#contact" class="pill-btn pill-btn--lime" style="margin-top:12px;text-align:center;">Связаться</a>
+      </div>
+    </nav>
+
+    <!-- Мобильная сетка логотипов (main_mobile) -->
+    <div class="logo-grid mobile-only reveal">
+      <div class="logo-grid__item">
+        <div class="logo-grid__icon">∞</div>
+        <span class="logo-grid__name">Инфинити</span>
+      </div>
+      <div class="logo-grid__item">
+        <div class="logo-grid__icon">☁</div>
+        <span class="logo-grid__name">Бенто</span>
+      </div>
+      <div class="logo-grid__item">
+        <div class="logo-grid__icon">⚙</div>
+        <span class="logo-grid__name">Настройки</span>
+      </div>
+      <div class="logo-grid__item">
+        <div class="logo-grid__icon">⚡</div>
+        <span class="logo-grid__name">Лайтстрим</span>
+      </div>
+      <div class="logo-grid__actions">
+        <a href="#">Регистрация</a>
+        <a href="#" class="pill-btn pill-btn--lime" style="padding:8px 20px;font-size:12px;">Войти</a>
+      </div>
+    </div>
+
+    <!-- Hero секция -->
+    <section class="section section--hero" id="about">
+      <div class="container">
+
+        <!-- Desktop / Tablet заголовок -->
+        <h2 class="hero-headline reveal">
+          Дизайн, который отражает ваш бренд.
+        </h2>
+
+        <!-- Desktop: 4 колонки с линиями -->
+        <div class="intro-grid reveal">
+          <div class="intro-grid__item">
+            <p>Мы создаём цифровые продукты, которые помогают брендам расти и выделяться на рынке.</p>
+          </div>
+          <div class="intro-grid__item">
+            <p>Каждый проект — это уникальное сочетание стратегии, дизайна и технологий.</p>
+          </div>
+          <div class="intro-grid__item">
+            <p>Работаем с компаниями любого масштаба — от стартапов до крупного бизнеса.</p>
+          </div>
+          <div class="intro-grid__item">
+            <p>Фокус на результат: измеримые метрики и реальный рост бизнеса.</p>
+          </div>
+        </div>
+
+        <!-- Mobile intro -->
+        <div class="mobile-intro reveal">
+          <p class="mobile-intro__label">Кто мы</p>
+          <h2 class="mobile-intro__title">Наша миссия — помочь вам создавать лучшие продукты.</h2>
+          <hr class="divider" style="margin-bottom:32px;">
+          <p class="mobile-intro__text">Создавайте быстрее с нашей проверенной системой дизайна и процессом разработки. Всё необходимое для запуска вашего следующего проекта уже сегодня.</p>
+          <p class="mobile-intro__text">Мы помогаем компаниям любого масштаба расти и развиваться через продуманный цифровой опыт.</p>
+          <hr class="divider">
+        </div>
+      </div>
+    </section>
+
+    <!-- Главное изображение -->
+    <div class="hero-image reveal" id="projects">
+      <div class="placeholder-img" role="img" aria-label="Горный пейзаж">
+        Горный пейзаж
+      </div>
+    </div>
+
+    <!-- Split: текст + изображение -->
+    <div class="split reveal" id="services">
+      <div class="split__text">
+        <h3>Команда, которая работает на рост вашего бренда.</h3>
+        <p>Создаём цифровые продукты на стыке стратегии, дизайна и технологий — от идеи до запуска.</p>
+        <a href="#contact" class="pill-btn pill-btn--lime">Начать проект</a>
+      </div>
+      <div class="split__image">
+        <div class="placeholder-img" role="img" aria-label="Минималистичные цилиндры">
+          Минималистичные формы
+        </div>
+      </div>
+    </div>
+
+    <!-- Форма — только mobile -->
+    <div class="contact-form mobile-only reveal" id="contact">
+      <h3>Запустите свой проект уже сегодня.</h3>
+      <p>Мы поможем вам создать продукт, который работает.</p>
+      <form id="leadForm" novalidate>
+        <div class="form-field">
+          <label for="fname">Имя</label>
+          <input type="text" id="fname" name="fname" placeholder="Иван">
+        </div>
+        <div class="form-field">
+          <label for="email">Электронная почта</label>
+          <input type="email" id="email" name="email" placeholder="ivan@example.com">
+        </div>
+        <div class="form-field">
+          <label for="company">Компания</label>
+          <input type="text" id="company" name="company" placeholder="Название компании">
+        </div>
+        <button type="submit" class="pill-btn pill-btn--lime">Отправить</button>
+      </form>
+    </div>
+
+    <!-- Центрированный CTA -->
+    <div class="center-cta reveal">
+      <p>Хороший дизайн — это не только внешний вид. Это то, как продукт работает и помогает бизнесу.</p>
+      <a href="#projects" class="pill-btn pill-btn--lime">Смотреть проекты</a>
+    </div>
+
+    <!-- Блок услуг — 3 колонки -->
+    <section class="services-section reveal" id="services-list">
+      <h2 class="services-section__title">Что мы делаем</h2>
+      <div class="services-table">
+        <div class="services-table__card">
+          <h4>Услуги</h4>
+          <ul class="services-table__list">
+            <li>Веб-дизайн</li>
+            <li>Мобильное приложение</li>
+            <li>Брендинг</li>
+            <li>UI/UX аудит</li>
+            <li>Прототипирование</li>
+            <li>Поддержка 30 дней</li>
+          </ul>
+        </div>
+        <div class="services-table__col">
+          <h4>Стратегия</h4>
+          <ul class="services-table__list">
+            <li>Анализ рынка и конкурентов</li>
+            <li>Исследование аудитории</li>
+            <li>Позиционирование бренда</li>
+            <li>Аудит пользовательского опыта</li>
+            <li>User flow и wireframes</li>
+            <li>Дорожная карта проекта</li>
+          </ul>
+        </div>
+        <div class="services-table__col">
+          <h4>Реализация</h4>
+          <ul class="services-table__list">
+            <li>UI-макеты и адаптивная вёрстка</li>
+            <li>Разработка iOS / Android</li>
+            <li>Фирменный стиль и гайдлайны</li>
+            <li>Отчёт с рекомендациями</li>
+            <li>Интерактивный прототип</li>
+            <li>Обновления и техподдержка</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split reverse: изображение + текст -->
+    <div class="split split--reverse reveal">
+      <div class="split__text">
+        <h3>Просто, но мощно.</h3>
+        <p>Мы верим в силу простоты: каждый элемент несёт смысл, каждое взаимодействие — естественно.</p>
+      </div>
+      <div class="split__image split__image--square">
+        <div class="placeholder-img" role="img" aria-label="Сферы">
+          Сбалансированные формы
+        </div>
+      </div>
+      <div class="split__text desktop-only tablet-only" style="grid-column: 2;">
+        <a href="#projects" class="pill-btn pill-btn--lime" style="float:right;">Портфолио</a>
+      </div>
+    </div>
+
+    <!-- Mobile CTA после spheres -->
+    <div class="center-cta mobile-only reveal">
+      <a href="#projects" class="pill-btn pill-btn--lime">Присоединиться</a>
+    </div>
+
+    <!-- Процесс 01 02 03 -->
+    <div class="process reveal">
+      <div class="process__item">
+        <div class="process__num">01</div>
+        <p class="process__title">Стратегия и планирование</p>
+        <p class="process__text">Исследование, анализ и разработка дорожной карты для вашего цифрового продукта.</p>
+      </div>
+      <div class="process__item">
+        <div class="process__num">02</div>
+        <p class="process__title">Дизайн и прототип</p>
+        <p class="process__text">Визуальная айдентика, UX-сценарии и интерактивные прототипы для проверки гипотез.</p>
+      </div>
+      <div class="process__item">
+        <div class="process__num">03</div>
+        <p class="process__title">Разработка и запуск</p>
+        <p class="process__text">Программирование, тестирование и деплой с дальнейшей поддержкой.</p>
+      </div>
+    </div>
+
+    <!-- Две колонки — mobile -->
+    <div class="cols-mobile mobile-only reveal">
+      <div>
+        <div class="cols-mobile__label">01</div>
+        <p class="cols-mobile__text">Креативное направление и бренд-стратегия для современного бизнеса.</p>
+      </div>
+      <div>
+        <div class="cols-mobile__label">02</div>
+        <p class="cols-mobile__text">Техническая реализация с масштабируемой архитектурой и чистым кодом.</p>
+      </div>
+    </div>
+
+    <!-- Финальный CTA -->
+    <div class="final-cta reveal">
+      <div class="placeholder-img" role="img" aria-label="Прибрежный пейзаж">
+        Прибрежный пейзаж
+      </div>
+      <h3>Давайте создадим что-то великое вместе.</h3>
+      <p class="desktop-only tablet-only">Мы всегда открыты для новых вызовов и партнёрств.</p>
+      <p class="mobile-only">Готовы начать? Присоединяйтесь к сотням довольных клиентов.</p>
+      <a href="#contact" class="pill-btn pill-btn--olive">Связаться</a>
+    </div>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p class="site-footer__copy">&copy; Area.&nbsp;&nbsp;2025</p>
+      <p class="site-footer__rights">Все права защищены</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===== Генерация столбцов графика в header ===== */
+      var chartBars = document.getElementById('chartBars');
+      var barCount = 28;
+      var barsData = [];
+
+      for (var i = 0; i < barCount; i++) {
+        var progress = i / (barCount - 1);
+        var minH = 15 + progress * 40;
+        var maxH = 30 + progress * 90;
+        barsData.push({
+          left: (i / (barCount - 1)) * 100,
+          height: minH + Math.random() * (maxH - minH)
+        });
+      }
+
+      barsData.forEach(function (bar, idx) {
+        var el = document.createElement('div');
+        el.className = 'chart__bar';
+        el.style.left = bar.left + '%';
+        el.style.height = bar.height + 'px';
+        el.style.transitionDelay = (idx * 0.03) + 's';
+        chartBars.appendChild(el);
+      });
+
+      /* ===== Intersection Observer — анимация появления ===== */
+      var revealEls = document.querySelectorAll('.reveal');
+
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -30px 0px'
+      });
+
+      revealEls.forEach(function (el) {
+        revealObserver.observe(el);
+      });
+
+      /* Анимация столбцов графика при появлении */
+      var chartObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var bars = entry.target.querySelectorAll('.chart__bar');
+            bars.forEach(function (bar) {
+              bar.classList.add('visible');
+            });
+            chartObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.3 });
+
+      chartObserver.observe(chartBars);
+
+      /* ===== Бургер-меню ===== */
+      var burger = document.getElementById('burger');
+      var mobileNav = document.getElementById('mobileNav');
+
+      burger.addEventListener('click', function () {
+        var isOpen = burger.classList.toggle('active');
+        mobileNav.classList.toggle('open');
+        burger.setAttribute('aria-expanded', isOpen);
+      });
+
+      mobileNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          burger.classList.remove('active');
+          mobileNav.classList.remove('open');
+          burger.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      /* ===== Отправка формы ===== */
+      var leadForm = document.getElementById('leadForm');
+      if (leadForm) {
+        leadForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          alert('Спасибо! Мы свяжемся с вами в ближайшее время.');
+          leadForm.reset();
+        });
+      }
+
+      /* ===== Плавный hover на фильтре header ===== */
+      var filterBtn = document.querySelector('.header-hero__filter');
+      filterBtn.addEventListener('click', function () {
+        filterBtn.style.transform = 'scale(0.97)';
+        setTimeout(function () {
+          filterBtn.style.transform = '';
+        }, 150);
+      });
+    })();
+  </script>
+  <script src="//code.jivo.ru/widget/hdhw5bownv" async></script>
+
+</body>
+</html>
